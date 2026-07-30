@@ -366,7 +366,7 @@ class MarkdownTranslator(SphinxTranslator):  # pylint: disable=too-many-public-m
     def visit_Text(self, node):  # pylint: disable=invalid-name
         text = node.astext().replace("\r", "")
         # Replace line breaks with spaces to create single-line paragraphs
-        if self.config.markdown_flavor == "github":
+        if self.config.markdown_flavor == "github" and not self.status.verbatim:
             text = text.replace("\n", " ")
         if self.status.escape_text:
             text = escape_markdown_chars(text)
@@ -466,7 +466,7 @@ class MarkdownTranslator(SphinxTranslator):  # pylint: disable=too-many-public-m
         self._pop_status()
 
     def visit_literal_block(self, node):
-        self._push_status(escape_text=False)
+        self._push_status(escape_text=False, verbatim=True)
         code_type = node["classes"][1] if "code" in node["classes"] else ""
         if "language" in node:
             code_type = node["language"]
